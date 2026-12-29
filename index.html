@@ -17,10 +17,11 @@ main{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
 .panel{background:linear-gradient(145deg,#202033,#171724);border:1px solid var(--line);border-radius:25px;padding:22px;box-shadow:0 18px 50px #0005}
 
 /* AVATAR & ANIMATIONS */
-.avatar-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:540px;overflow:hidden;position:relative}
+.avatar-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:550px;overflow:hidden;position:relative}
 .avatar-panel:before{content:"";position:absolute;width:290px;height:290px;border-radius:50%;background:#8055ff22;filter:blur(35px);top:95px}
 .avatar{position:relative;width:245px;height:290px;display:flex;align-items:center;flex-direction:column;z-index:1;transition:filter .25s, transform .25s;animation:float 3.6s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.avatar.ragdoll{animation:none;filter:drop-shadow(0 12px 12px #0008)}
 
 .hair{position:absolute;top:15px;width:175px;height:95px;background:#28213d;border-radius:80px 80px 35px 35px;z-index:3;border:5px solid #100f19;box-shadow:inset 0 -12px #49326d;transition:background .3s}
 .face{position:absolute;top:48px;width:164px;height:174px;background:linear-gradient(145deg,#ffd8bd,#eaa987);border:5px solid #100f19;border-radius:48% 48% 45% 45%;z-index:2;box-shadow:inset -10px -8px #d98f7c55}
@@ -53,16 +54,41 @@ main{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
 .avatar.thinking .brow.right{transform:rotate(14deg);top:58px}
 .avatar.thinking .mouth{width:24px;height:7px;left:70px;border-radius:10px}
 
+/* MODE RAGDOLL : STICKMAN CARTOON MANIPULABLE */
+.ragdoll-toggle{display:flex;align-items:center;gap:10px;justify-content:center;margin:12px auto 0;color:var(--muted);font-size:12px;cursor:pointer}
+.ragdoll-toggle input{accent-color:var(--purple);width:17px;height:17px;cursor:pointer}
+#ragdollNotice{font-size:11px;color:#c7b9ff;text-align:center;min-height:16px;margin-top:6px;line-height:1.4}
+#stickman{display:none;position:absolute;inset:0;z-index:5;touch-action:none;cursor:grab;user-select:none}
+#stickman:active{cursor:grabbing}
+#stickman .s-head{position:absolute;left:92px;top:34px;width:62px;height:62px;border:6px solid #f4f0ff;border-radius:50%;background:#27243a;box-shadow:0 3px 0 #090912}
+#stickman .s-eye{position:absolute;top:19px;width:7px;height:9px;background:#fff;border-radius:50%}
+#stickman .s-eye.a{left:14px}#stickman .s-eye.b{right:14px}
+#stickman .s-mouth{position:absolute;left:18px;top:37px;width:16px;height:8px;border-bottom:3px solid #ff8196;border-radius:50%;transition:all .15s}
+#stickman.talking .s-mouth{height:14px;background:#ff8196;border-radius:50%;top:34px}
+#stickman .s-body{position:absolute;left:119px;top:98px;width:9px;height:91px;background:#f4f0ff;border-radius:9px;transform:rotate(3deg);transform-origin:top}
+#stickman .limb{position:absolute;height:8px;background:#f4f0ff;border-radius:9px;transform-origin:top left}
+#stickman .arm1{left:123px;top:115px;width:57px;transform:rotate(-38deg)}#stickman .arm2{left:123px;top:115px;width:57px;transform:rotate(42deg)}
+#stickman .leg1{left:123px;top:184px;width:65px;transform:rotate(42deg)}#stickman .leg2{left:123px;top:184px;width:65px;transform:rotate(138deg)}
+#stickman .spark{position:absolute;left:170px;top:20px;font-size:26px;opacity:0}
+#stickman.bounce{animation:ragdollBounce .65s cubic-bezier(.2,.8,.25,1)}
+#stickman.bounce .s-body{animation:flop .65s ease-in-out}
+#stickman.bounce .spark{animation:sparkle .65s ease-out}
+@keyframes ragdollBounce{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(24px,-22px) rotate(28deg)}55%{transform:translate(-18px,12px) rotate(-24deg)}80%{transform:translate(8px,-5px) rotate(12deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes flop{0%,100%{transform:rotate(3deg)}40%{transform:rotate(55deg)}70%{transform:rotate(-35deg)}}
+@keyframes sparkle{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1;transform:scale(1.3) rotate(80deg)}100%{opacity:0;transform:scale(.6) rotate(150deg)}}
+.avatar.ragdoll .hair,.avatar.ragdoll .face,.avatar.ragdoll .ear,.avatar.ragdoll .body{display:none}
+.avatar.ragdoll #stickman{display:block}
+
 .name{z-index:2;font-weight:800;font-size:23px;margin-top:8px}.subtitle{z-index:2;color:var(--muted);font-size:13px;margin-top:4px}
-.editor{width:100%;margin-top:20px;z-index:2}.editor h3{font-size:12px;color:var(--muted);font-weight:650;margin:0 0 9px;text-align:center;letter-spacing:.5px}
+.editor{width:100%;margin-top:18px;z-index:2}.editor h3{font-size:12px;color:var(--muted);font-weight:650;margin:0 0 9px;text-align:center;letter-spacing:.5px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-button,select,input{border:1px solid var(--line);background:#29283e;color:var(--text);border-radius:13px;padding:10px 13px;font-weight:650;font-family:inherit}
+button,select,input[type="text"]{border:1px solid var(--line);background:#29283e;color:var(--text);border-radius:13px;padding:10px 13px;font-weight:650;font-family:inherit}
 button,select{cursor:pointer}
 button:hover{border-color:var(--purple);transform:translateY(-1px)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 
 /* CHAT & INPUT */
-.chat-panel{display:flex;flex-direction:column;min-height:540px}
+.chat-panel{display:flex;flex-direction:column;min-height:550px}
 h1{font-size:22px;margin:2px 0 5px} .hint{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
 .transcript{flex:1;background:#12121d;border:1px solid var(--line);border-radius:18px;padding:15px;overflow:auto;min-height:220px;max-height:310px}
 .bubble{padding:11px 14px;border-radius:15px;margin:0 0 10px;max-width:92%;font-size:14px;line-height:1.45;white-space:pre-wrap}
@@ -81,71 +107,8 @@ h1{font-size:22px;margin:2px 0 5px} .hint{color:var(--muted);font-size:13px;line
 .bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 select{max-width:100%;font-size:12px}
 footer{text-align:center;color:#77758d;font-size:11px;padding:2px}
-@media(max-width:720px){body{padding:12px}main{grid-template-columns:1fr}.avatar-panel{min-height:450px}.chat-panel{min-height:470px}.transcript{max-height:240px}.panel{padding:17px}}
+@media(max-width:720px){body{padding:12px}main{grid-template-columns:1fr}.avatar-panel{min-height:470px}.chat-panel{min-height:470px}.transcript{max-height:240px}.panel{padding:17px}}
 </style>
 </head>
 <body>
 <div class="app">
-<header><div class="brand">✦ Cartoon <span>AI</span></div><div class="status" id="status">● Prêt à discuter</div></header>
-<main>
-<section class="panel avatar-panel">
-  <div class="avatar" id="avatar" aria-label="Avatar cartoon animé">
-    <div class="ear left"></div><div class="ear right"></div>
-    <div class="hair"></div>
-    <div class="face">
-      <div class="brow left"></div><div class="brow right"></div>
-      <div class="eye left"></div><div class="eye right"></div>
-      <div class="blush left"></div><div class="blush right"></div>
-      <div class="nose"></div><div class="mouth"></div>
-    </div>
-    <div class="body"></div>
-  </div>
-  <div class="name" id="avatarName">Alex</div>
-  <div class="subtitle">Ton compagnon virtuel IA</div>
-  <div class="editor">
-    <h3>PERSONNALISE TON AVATAR</h3>
-    <div class="controls">
-      <button id="hairBtn">🎨 Cheveux</button>
-      <button id="outfitBtn">👕 Vêtement</button>
-      <button id="moodBtn">😄 Expression</button>
-      <button id="nameBtn">✏️ Nom</button>
-      <button id="styleBtn">🔄 2D / 3D</button>
-    </div>
-  </div>
-</section>
-
-<section class="panel chat-panel">
-  <h1>Parlons ensemble</h1>
-  <p class="hint">Écris un message ou appuie sur le micro. Alex te répondra avec une vraie IA et animera son visage !</p>
-  <div class="transcript" id="transcript" aria-live="polite">
-    <div class="bubble ai"><small>Alex</small>Salut ! Je suis Alex. Écris-moi un message ou appuie sur le micro pour discuter de n'importe quoi !</div>
-  </div>
-
-  <form class="text-bar" id="textForm">
-    <input type="text" id="textInput" placeholder="Écris ton message ici…" autocomplete="off">
-    <button type="submit" class="send-btn" aria-label="Envoyer">➤</button>
-  </form>
-
-  <div class="mic-area">
-    <button class="mic" id="micBtn" aria-label="Commencer à parler">🎙️</button>
-    <div class="mic-copy"><strong id="micTitle">Appuie pour parler</strong><span id="micHelp">Ou utilise la barre de texte ci-dessus.</span></div>
-  </div>
-
-  <div class="bottom">
-    <label style="font-size:12px;color:var(--muted)">Voix de l'avatar<br><select id="voiceSelect"><option value="-1">Voix française par défaut</option></select></label>
-    <button id="stopBtn">■ Arrêter la voix</button>
-  </div>
-</section>
-</main>
-<footer>Cartoon AI · Propulsé par IA gratuite directement dans ton navigateur.</footer>
-</div>
-
-<script>
-const avatar = document.getElementById('avatar');
-const transcript = document.getElementById('transcript');
-const micBtn = document.getElementById('micBtn');
-const statusEl = document.getElementById('status');
-const micTitle = document.getElementById('micTitle');
-const micHelp = document.getElementById('micHelp');
-const textForm = document.getElementById('textForm');
-  
